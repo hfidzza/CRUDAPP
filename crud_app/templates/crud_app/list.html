@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Tugas (Praktikum CRUD)</title>
+    <style>
+        /* Gaya Sederhana untuk Tugas */
+        .task-item {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        .task-status {
+            font-weight: bold;
+        }
+        .done {
+            color: green;
+        }
+        .pending {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <h1>Manajemen Tugas CRUD App</h1>
+
+    <h3>Waktu Lokal Saat Ini: <span id="realTimeClock" style="font-weight: bold;">Loading...</span></h3>
+    <hr>
+    
+    <h2>Buat Tugas Baru</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }} 
+        <button type="submit">Tambah Tugas</button>
+    </form>
+    
+    <hr>
+
+    <h2>Daftar Tugas (Total: {{ tasks.count }})</h2>
+
+    {% if tasks %}
+        <ol>
+        {# FOR LOOP: Melakukan iterasi untuk menampilkan semua tugas #}
+        {% for task in tasks %}
+            <li class="task-item">
+                
+                <h3>{{ task.title }}</h3>
+                
+                {% if task.is_done %}
+                    <span class="task-status done">✅ Selesai</span>
+                {% else %}
+                    <span class="task-status pending">❌ Belum Selesai</span>
+                {% endif %}
+
+                <p>{{ task.description }}</p>
+                
+                <small>Dibuat: {{ task.created_at|date:"d M Y, H:i:s" }}</small><br>
+                <small>Terakhir Diperbarui: {{ task.updated_at|date:"d M Y, H:i:s" }}</small>
+            </li>
+        {% endfor %}
+        </ol>
+    {% else %}
+        {# IF ELSE: Kondisi jika daftar tugas kosong #}
+        <p>Belum ada tugas yang tercatat. Silakan tambahkan satu di atas.</p>
+    {% endif %}
+    
+    <script>
+    function updateClock() {
+        const now = new Date(); 
+
+        // 1. Ambil jam, menit, detik.
+        const hours = now.getHours().toString().padStart(2, '0');
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        const seconds = now.getSeconds().toString().padStart(2, '0');
+        
+        // 2. Gabungkan menjadi format HH:MM:SS
+        const timeString = hours + ':' + minutes + ':' + seconds;
+
+        // 3. Update elemen di halaman
+        document.getElementById('realTimeClock').textContent = timeString;
+    }
+
+    // Panggil fungsi segera setelah halaman dimuat
+    updateClock(); 
+
+    // Atur agar fungsi dipanggil setiap 1000 milidetik (1 detik)
+    setInterval(updateClock, 1000); 
+</script>
+</body>
+</html>
